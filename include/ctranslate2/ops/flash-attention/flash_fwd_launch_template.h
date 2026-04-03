@@ -13,6 +13,10 @@
 template<typename Kernel_traits, bool Is_causal, bool Is_local, bool Has_alibi, bool Is_even_MN, bool Is_even_K, bool Return_softmax>
 #if __CUDA_ARCH__ >= 800
 __global__ void flash_fwd_kernel(__grid_constant__ const Flash_fwd_params params) {
+#elif __CUDA_ARCH__ >= 750
+__global__ void flash_fwd_kernel(const Flash_fwd_params params) {
+#endif
+#if __CUDA_ARCH__ >= 750
   static_assert(!(Is_causal && Is_local));  // If Is_local is true, Is_causal should be false
   flash::compute_attn<Kernel_traits, Is_causal, Is_local, Has_alibi, Is_even_MN, Is_even_K, Return_softmax>(params);
 }
@@ -25,6 +29,10 @@ __global__ void flash_fwd_kernel(const Flash_fwd_params params) {
 template<typename Kernel_traits, bool Is_causal, bool Is_local, bool Has_alibi, bool Is_even_MN, bool Is_even_K, bool Split, bool Append_KV>
 #if __CUDA_ARCH__ >= 800
 __global__ void flash_fwd_splitkv_kernel(__grid_constant__ const Flash_fwd_params params) {
+#elif __CUDA_ARCH__ >= 750
+__global__ void flash_fwd_splitkv_kernel(const Flash_fwd_params params) {
+#endif
+#if __CUDA_ARCH__ >= 750
   flash::compute_attn_splitkv<Kernel_traits, Is_causal, Is_local, Has_alibi, Is_even_MN, Is_even_K, Split, Append_KV>(params);
 }
 #else
@@ -35,6 +43,10 @@ __global__ void flash_fwd_splitkv_kernel(const Flash_fwd_params params) {
 template<typename Kernel_traits, int kBlockM, int Log_max_splits, bool Is_even_K>
 #if __CUDA_ARCH__ >= 800
 __global__ void flash_fwd_splitkv_combine_kernel(__grid_constant__ const Flash_fwd_params params) {
+#elif __CUDA_ARCH__ >= 750
+__global__ void flash_fwd_splitkv_combine_kernel(const Flash_fwd_params params) {
+#endif
+#if __CUDA_ARCH__ >= 750
   static_assert(Log_max_splits >= 1);
   flash::combine_attn_seqk_parallel<Kernel_traits, kBlockM, Log_max_splits, Is_even_K>(params);
 }
